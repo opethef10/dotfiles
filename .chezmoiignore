@@ -1,4 +1,4 @@
-{{- if not (contains "microsoft" (lower .chezmoi.kernel.osrelease)) }}
+{{- if not (contains "microsoft" (lower (dig "kernel" "osrelease" "" .chezmoi))) }}
 # WSL-only files
 .local/bin/wopen
 {{- end }}
