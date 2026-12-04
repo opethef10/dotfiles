@@ -1,17 +1,17 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:piper"
-rev = "2ad42fa"
-hash = "2143a53182dbbe935a1abd1623424aa5"
+rev = "97fc4fe"
+hash = "d1e0499cae5f3aeb628c267616d4b682"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:chmod"
-rev = "2ad42fa"
-hash = "1adc12c2b2b025411ab61eb8f0879574"
+rev = "97fc4fe"
+hash = "87472b05a8c420100f6a2b9cde1e7746"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "2ad42fa"
-hash = "e01006bfb38951ea89031bd918b20dbb"
+rev = "97fc4fe"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
 use = "Reledia/glow"
@@ -20,8 +20,8 @@ hash = "92b5c58159a51c567f82b618cee2b78"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:smart-paste"
-rev = "ac82af3"
-hash = "3f8d49413bc8691b4c652eb417a20178"
+rev = "97fc4fe"
+hash = "5be02722d97561b6f7aec22429aa00be"
 
 [[flavor.deps]]
 use = "gosxrgxx/flexoki-dark"
