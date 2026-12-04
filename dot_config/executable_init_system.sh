@@ -140,6 +140,13 @@ if grep -qi microsoft /proc/version; then
   else
     echo "wsl-open already installed, skipping"
   fi
+
+  # /etc/wsl.conf (takes effect after `wsl --shutdown`)
+  if ! cmp -s ~/.config/wsl.conf /etc/wsl.conf; then
+    echo "Installing /etc/wsl.conf..."
+    [ ! -f /etc/wsl.conf ] || sudo cp /etc/wsl.conf /etc/wsl.conf.bak
+    sudo install -m 644 ~/.config/wsl.conf /etc/wsl.conf
+  fi
 fi
 
 # diff-so-fancy (git pager and `git add -p` filter)

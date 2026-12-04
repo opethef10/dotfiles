@@ -2,6 +2,7 @@
 # WSL-only files
 .local/bin/wopen
 .local/bin/wsl-cleanup
+.config/wsl.conf
 {{- end }}
 {{- if ne .chezmoi.hostname "efonwsl" }}
 # Only this computer runs localias as a service
