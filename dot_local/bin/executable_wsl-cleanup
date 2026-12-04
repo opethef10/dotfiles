@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# General WSL cleanup. Dry run unless --run is given.
+# No `set -e`: one failing step must not skip the rest.
+set -uo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: wsl-cleanup [--run] [--all | --backup]
+  (no options)  same as --all; show what would run and delete nothing
+  --run         actually run the steps
+  --all         regular cleanup: caches, Playwright browsers, apt, journal,
+                rotated logs, old temp files, stopped containers,
+                Docker build cache and dangling images
+  --backup      --all, plus every container and unused image, the whole build cache,
+                and .venv / node_modules folders in ~/kod. Volumes are kept.
+USAGE
+}
+
+run=0 backup=0 failed=0
+for arg in "$@"; do
+  case $arg in
+    --run) run=1 ;;
+    --all) ;;
+    --backup) backup=1 ;;
+    -h | --help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+size() {
+  local s
+  s=$(du -sh "$1" 2>/dev/null | cut -f1)
+  echo "${s:--}"
+}
+
+# step <label> <command...>
+step() {
+  local label=$1
+  shift
+  echo
+  echo "== $label"
+  if ! command -v "$1" >/dev/null; then
+    echo "skipped: $1 not found"
+    return
+  fi
+  echo "\$ $*"
+  [ "$run" -eq 1 ] || return 0
+  "$@" || { echo "FAILED: $label" >&2; failed=1; }
+}
+
+step "npm cache ($(size "${NPM_CONFIG_CACHE:-$HOME/.npm}"))" npm cache clean --force
+step "uv cache ($(size "$cache/uv"))" uv cache clean
+step "pip cache ($(size "$cache/pip"))" pip cache purge
+step "pkg cache ($(size "$cache/pkg"))" rm -rf -- "$cache/pkg"
+step "pnpm unused packages" pnpm store prune
+step "Go build cache ($(size "$cache/go-build"))" go clean -cache
+step "Python bytecode and mypy caches" rm -rf -- "$cache/pycache" "$cache/mypycache"
+step "Playwright browsers ($(size "$cache/ms-playwright"))" rm -rf -- "$cache/ms-playwright"
+
+# apt logs are the only record of what was installed and when.
+rotated=(/var/log -type f -not -path '/var/log/apt/*' '(' -name '*.gz' -o -name '*.[0-9]' -o -name '*.old' ')')
+step "apt package cache ($(size /var/cache/apt))" sudo apt-get clean
+step "apt unused packages (asks first)" sudo apt-get autoremove
+step "journal: keep the last 7 days" sudo journalctl --rotate --vacuum-time=7d
+echo
+echo "== Rotated logs found"
+find "${rotated[@]}" -print 2>/dev/null
+step "delete rotated logs" sudo find "${rotated[@]}" -delete
+# Regular files only, so sockets of live sessions stay.
+step "temp files untouched for over 3 days" sudo find /tmp /var/tmp -xdev -type f -atime +3 -mtime +3 -delete
+
+step "Docker disk usage before pruning" docker system df
+if [ "$backup" -eq 0 ]; then
+  step "Docker stopped containers (asks first)" docker container prune
+  step "Docker build cache" docker builder prune
+  step "Docker dangling images" docker image prune
+else
+  remove_docker() {
+    local running
+    running=$(docker ps -q) || return 1
+    # shellcheck disable=SC2086 # one argument per container id
+    [ -z "$running" ] || docker stop $running || return 1
+    docker container prune -f && docker image prune -a -f && docker builder prune -a -f
+  }
+  echo
+  echo "== Docker: remove ALL containers, unused images and build cache (volumes are kept)"
+  if ! command -v docker >/dev/null; then
+    echo "skipped: docker not found"
+  else
+    docker ps -a --format '{{.Names}}  ({{.State}}, {{.Image}})'
+    if [ "$run" -eq 1 ]; then
+      answer=
+      read -r -p "Stop and remove all of these? [y/N] " answer
+      if [[ $answer == [yY] ]]; then
+        remove_docker || { echo "FAILED: Docker removal" >&2; failed=1; }
+      else
+        echo "skipped: Docker removal"
+      fi
+    fi
+  fi
+
+  echo
+  echo "== .venv and node_modules in ~/kod"
+  while IFS= read -r -d '' dir; do
+    parent=$(dirname "$dir")
+    if [ "${dir##*/}" = .venv ]; then
+      manifests=(uv.lock poetry.lock requirements.txt)
+    else
+      manifests=(package-lock.json yarn.lock pnpm-lock.yaml)
+    fi
+    found=
+    for m in "${manifests[@]}"; do
+      [ -f "$parent/$m" ] && found=$m && break
+    done
+    if [ -z "$found" ]; then
+      echo "kept, no lock file or requirements: $dir"
+      continue
+    fi
+    step "$dir ($(size "$dir"), rebuild from $found)" rm -rf -- "$dir"
+  done < <(find "$HOME/kod" -type d '(' -name .venv -o -name node_modules ')' -prune -print0 2>/dev/null)
+fi
+
+echo
+echo "== Check by hand (never deleted by this script)"
+if [ "$backup" -eq 1 ] && command -v docker >/dev/null; then
+  echo "Docker volumes:"
+  docker volume ls -q
+fi
+for dir in "$HOME/.config/nvm" "$HOME/.local/share/nvim.bak" "$HOME/.local/share/termium" "$HOME/.local/share/opencode" "$HOME/.backups" "$HOME/.local/share/Trash"; do
+  [ -e "$dir" ] && echo "$(size "$dir")  $dir"
+done
+
+echo
+[ "$run" -eq 1 ] || echo "Dry run: nothing was deleted. Use --run to clean."
+exit "$failed"

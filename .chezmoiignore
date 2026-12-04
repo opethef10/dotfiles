@@ -1,6 +1,7 @@
 {{- if not (contains "microsoft" (lower (dig "kernel" "osrelease" "" .chezmoi))) }}
 # WSL-only files
 .local/bin/wopen
+.local/bin/wsl-cleanup
 {{- end }}
 {{- if ne .chezmoi.hostname "efonwsl" }}
 # Only this computer runs localias as a service
