@@ -23,6 +23,11 @@ use = "yazi-rs/plugins:smart-paste"
 rev = "97fc4fe"
 hash = "5be02722d97561b6f7aec22429aa00be"
 
+[[plugin.deps]]
+use = "KKV9/compress"
+rev = "80e5268"
+hash = "868db729374b97871bc30b96d0e9061f"
+
 [[flavor.deps]]
 use = "gosxrgxx/flexoki-dark"
 rev = "28e1977"

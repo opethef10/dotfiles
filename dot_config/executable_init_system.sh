@@ -216,3 +216,9 @@ fnm install 22
 fnm default 22
 fnm use 22
 npm install -g @dokploy/cli defuddle knap vercel
+
+# Yazi plugins and flavors listed in ~/.config/yazi/package.toml
+if command -v ya &>/dev/null || [ -x ~/.local/bin/ya ]; then
+  echo "Installing yazi plugins..."
+  PATH="$HOME/.local/bin:$PATH" ya pkg install
+fi
