@@ -22,13 +22,5 @@ alias lzd="lazydocker"
 
 alias rename_pane="printf '\033]2;%s\033\\'"
 
-# Translation aliases
-alias enpl='trans en:pl -j'
-alias plen='trans pl:en -j'
-alias entr='trans en:tr -j'
-alias tren='trans tr:en -j'
-alias pltr='trans pl:tr -j'
-alias trpl='trans tr:pl -j'
-
 # xdg related aliases
 alias wget="wget --hsts-file=$XDG_DATA_HOME/wget-hsts"

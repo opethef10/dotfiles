@@ -160,3 +160,59 @@ if ! command -v difft &>/dev/null; then
 else
   echo "difftastic already installed, skipping"
 fi
+
+# GitHub CLI
+if ! command -v gh &>/dev/null; then
+  echo "Installing gh..."
+  sudo mkdir -p -m 755 /etc/apt/keyrings
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+  sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+  sudo apt update
+  sudo apt install gh -y
+else
+  echo "gh already installed, skipping"
+fi
+
+# uv (PATH is already set in .bash_env_vars.sh)
+if ! command -v uv &>/dev/null && [ ! -x ~/.local/bin/uv ]; then
+  echo "Installing uv..."
+  curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+else
+  echo "uv already installed, skipping"
+fi
+
+# Go
+if [ ! -x /usr/local/go/bin/go ]; then
+  echo "Installing Go..."
+  GO_VERSION=$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n 1)
+  curl -fLo "$WORKDIR/go.tar.gz" "https://go.dev/dl/${GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz"
+  sudo tar -C /usr/local -xzf "$WORKDIR/go.tar.gz"
+else
+  echo "Go already installed, skipping"
+fi
+
+# Tailscale
+if ! command -v tailscale &>/dev/null; then
+  echo "Installing Tailscale..."
+  curl -fsSL https://tailscale.com/install.sh | sh
+else
+  echo "tailscale already installed, skipping"
+fi
+
+# Docker Engine with buildx and compose plugins
+if ! command -v docker &>/dev/null; then
+  echo "Installing Docker..."
+  curl -fsSL https://get.docker.com | sh
+  sudo usermod -aG docker "$(id -un)"
+else
+  echo "docker already installed, skipping"
+fi
+
+# Node and global npm packages (through fnm)
+export PATH="$XDG_DATA_HOME/fnm:$PATH"
+eval "$(fnm env --shell bash)"
+fnm install 22
+fnm default 22
+fnm use 22
+npm install -g @dokploy/cli defuddle knap vercel
