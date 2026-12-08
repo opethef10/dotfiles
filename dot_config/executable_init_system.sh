@@ -139,7 +139,7 @@ fi
 # ImageMagick 7 (`magick`), used by yazi previews and photo-info; apt only has v6
 if ! command -v magick &>/dev/null; then
   echo "Installing ImageMagick 7..."
-  IM_VERSION="$(curl -fsSL https://api.github.com/repos/ImageMagick/ImageMagick/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+  IM_VERSION="$(curl -fsSL https://api.github.com/repos/ImageMagick/ImageMagick/releases/latest | grep '"tag_name"' | cut -d'"' -f4)"
   IM_NAME="ImageMagick-${IM_VERSION}-portable-Q16-HDRI-linux-x64"
   curl -fsSLo "$WORKDIR/imagemagick.tar.xz" "https://github.com/ImageMagick/ImageMagick/releases/download/${IM_VERSION}/${IM_NAME}.tar.xz"
   mkdir -p ~/.local/opt
