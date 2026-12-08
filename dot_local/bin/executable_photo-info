@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Show a readable summary of a photo's metadata (uses ImageMagick 7).
+# Usage: photo-info <image> [--all]
+f="$1"
+[ -f "$f" ] || { echo "Usage: photo-info <image> [--all]"; exit 1; }
+
+clear
+if [ "$2" = "--all" ]; then
+  magick identify -verbose "$f[0]" | less -R
+  exit
+fi
+
+get() { magick identify -format "%[$1]" "$f[0]" 2>/dev/null; }
+row() { local v; v=$(printf '%s' "$2" | sed 's/^ *//; s/ *$//; s/  */ /g'); [ -n "$v" ] && printf '  \e[1m%-14s\e[0m %s\n' "$1" "$v"; }
+
+printf '\e[1;36m%s\e[0m\n\n' "$(basename "$f")"
+row "Format"     "$(get m) $(get w)x$(get h), $(get colorspace), $(get depth)-bit"
+row "File size"  "$(du -h "$f" | cut -f1)"
+row "Frames"     "$(magick identify "$f" 2>/dev/null | wc -l | awk '$1>1')"
+row "Taken"      "$(get EXIF:DateTimeOriginal)"
+row "Camera"     "$(get EXIF:Make) $(get EXIF:Model)"
+row "Lens"       "$(get EXIF:LensModel)"
+fn=$(get EXIF:FNumber); [ -n "$fn" ] && fn="f/$(awk -F/ '{printf "%.1f", ($2?$1/$2:$1)}' <<<"$fn")"
+fl=$(get EXIF:FocalLength); [ -n "$fl" ] && fl="$(awk -F/ '{printf "%g", ($2?$1/$2:$1)}' <<<"$fl")mm"
+et=$(get EXIF:ExposureTime); [ -n "$et" ] && et="${et}s"
+iso=$(get EXIF:PhotographicSensitivity); [ -z "$iso" ] && iso=$(get EXIF:ISOSpeedRatings); [ -n "$iso" ] && iso="ISO $iso"
+row "Exposure"   "$et $fn $iso $fl"
+row "GPS"        "$(get EXIF:GPSLatitude) $(get EXIF:GPSLatitudeRef)  $(get EXIF:GPSLongitude) $(get EXIF:GPSLongitudeRef)"
+row "Software"   "$(get EXIF:Software)"
+echo
+read -rn1 -p "Press v for full details, any other key to exit " k
+[ "$k" = "v" ] && magick identify -verbose "$f[0]" | less -R

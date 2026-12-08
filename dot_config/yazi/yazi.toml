@@ -2,35 +2,73 @@
 show_hidden = true
 [opener]
 edit = [
-	{ run = '${EDITOR:-vi} "$@"', desc = "$EDITOR", block = true, for = "unix" },
+	{ run = '${EDITOR:-vi} %s', desc = "$EDITOR", block = true, for = "unix" },
 ]
 open = [
-  { run = 'xdg-open "$1"', desc = "Open", for = "linux" },
-	{ run = 'wopen "$1"', desc = "Open in Windows", for = "linux" },
+  { run = 'xdg-open %s1', desc = "Open", for = "linux" },
+	{ run = 'wopen %s1', desc = "Open in Windows", for = "linux" },
 ]
 read = [
-	{ run = 'zathura "$1"', desc = "Open with zathura", orphan = true, for = "linux" },
+	{ run = 'zathura %s1', desc = "Open with zathura", orphan = true, for = "linux" },
 ]
 reveal = [
-	{ run = 'wsl-open "$(dirname "$1")"',           desc = "Reveal", for = "linux" },
-	{ run = '''clear; exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+	{ run = 'wsl-open %d1',           desc = "Reveal", for = "linux" },
+	{ run = 'photo-info %s1', block = true, desc = "Show photo info (EXIF)", for = "unix" },
 ]
 extract = [
-	{ run = 'ya pub extract --list "$@"', desc = "Extract here", for = "unix" },
+	{ run = 'ya pub extract --list %s', desc = "Extract here", for = "unix" },
+]
+image = [
+	{ run = 'imv-dir %s', orphan = true, desc = "View in imv (browse folder)", for = "unix" },
+	{ run = 'mpv --force-window --loop-file=inf --image-display-duration=inf %s', orphan = true, desc = "View/loop in mpv", for = "unix" },
+	{ run = 'wopen %s1', desc = "Open in Windows (Photos)", for = "linux" },
+	{ run = 'xdg-open %s1', desc = "Open (xdg)", for = "linux" },
+	{ run = 'photo-info %s1', block = true, desc = "Show photo info (EXIF)", for = "unix" },
+	{ run = 'for f in %s; do magick "$f[0]" -auto-orient "$(echo "$f" | sed "s/[.][^.]*$//").jpg"; done', desc = "Convert to JPG", for = "unix" },
+	{ run = 'for f in %s; do magick "$f[0]" -auto-orient "$(echo "$f" | sed "s/[.][^.]*$//").png"; done', desc = "Convert to PNG", for = "unix" },
 ]
 play = [
-	{ run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
-	{ run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+	{ run = 'mpv --force-window %s', orphan = true, desc = "Play in mpv", for = "unix" },
+	{ run = 'mpv --really-quiet --vo=sixel --profile=sw-fast %s1', block = true, desc = "Play inside terminal (sixel)", for = "unix" },
+	{ run = 'mpv --really-quiet --vo=tct %s1', block = true, desc = "Play inside terminal (text)", for = "unix" },
+	{ run = 'wopen %s1', desc = "Open in Windows player", for = "linux" },
+	{ run = '''mediainfo %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
 ]
 [preview]
 wrap = "yes"
 image_delay = 100
+max_width = 1200
+max_height = 1800
 [[plugin.prepend_previewers]]
 url = "*.md"
 run  = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"'
+
 [[plugin.prepend_previewers]]
 url = "*.csv"
 run  = 'piper -- bat -p --color=always "$1"'
+
+# --- SVG through ImageMagick (no resvg installed) ---
+[[plugin.prepend_previewers]]
+url = "*.svg"
+run  = "magick"
+[[plugin.prepend_preloaders]]
+url = "*.svg"
+run  = "magick"
+
+# --- Images, video, audio: thumbnail + metadata (mediainfo.yazi) ---
+[[plugin.prepend_previewers]]
+mime = "{audio,video,image}/*"
+run  = "mediainfo"
+[[plugin.prepend_preloaders]]
+mime = "{audio,video,image}/*"
+run  = "mediainfo"
+[[plugin.prepend_previewers]]
+mime = "application/{subrip,postscript,illustrator,vnd.adobe.illustrator,eps}"
+run  = "mediainfo"
+[[plugin.prepend_preloaders]]
+mime = "application/{subrip,postscript,illustrator,vnd.adobe.illustrator,eps}"
+run  = "mediainfo"
+
 [[plugin.prepend_fetchers]]
 group   = "git"
 url = "*"
@@ -43,6 +81,7 @@ run  = "git"
 
 [open]
 prepend_rules = [
-  { mime = "video/*", use = "play" },
+  { mime = "image/*", use = "image" },
+  { mime = "{audio,video}/*", use = "play" },
   { mime = "application/pdf", use = "read" },
 ]

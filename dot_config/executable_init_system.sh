@@ -129,7 +129,27 @@ else
 fi
 
 # Openers/previewers used by yazi.toml
-sudo apt install zathura libimage-exiftool-perl -y
+sudo apt install zathura libimage-exiftool-perl imv mediainfo mpv ffmpeg -y
+
+# Ubuntu's imv package only ships imv-wayland/imv-x11; link the launcher as `imv`
+if ! command -v imv &>/dev/null && [ -x /usr/libexec/imv/imv ]; then
+  ln -sfn /usr/libexec/imv/imv ~/.local/bin/imv
+fi
+
+# ImageMagick 7 (`magick`), used by yazi previews and photo-info; apt only has v6
+if ! command -v magick &>/dev/null; then
+  echo "Installing ImageMagick 7..."
+  IM_VERSION="$(curl -fsSL https://api.github.com/repos/ImageMagick/ImageMagick/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+  IM_NAME="ImageMagick-${IM_VERSION}-portable-Q16-HDRI-linux-x64"
+  curl -fsSLo "$WORKDIR/imagemagick.tar.xz" "https://github.com/ImageMagick/ImageMagick/releases/download/${IM_VERSION}/${IM_NAME}.tar.xz"
+  mkdir -p ~/.local/opt
+  tar xf "$WORKDIR/imagemagick.tar.xz" -C ~/.local/opt
+  ln -sfn ~/.local/opt/"$IM_NAME" ~/.local/opt/imagemagick
+  ln -sfn ~/.local/opt/imagemagick/bin/magick ~/.local/bin/magick
+  echo "ImageMagick ${IM_VERSION} installed"
+else
+  echo "magick already installed, skipping"
+fi
 
 # WSL-only tools
 if grep -qi microsoft /proc/version; then
@@ -228,4 +248,7 @@ npm install -g @dokploy/cli defuddle knap vercel
 if command -v ya &>/dev/null || [ -x ~/.local/bin/ya ]; then
   echo "Installing yazi plugins..."
   PATH="$HOME/.local/bin:$PATH" ya pkg install
+  # relative-motions still calls ya.mgr_emit, which yazi 26 renamed to ya.emit
+  RM_MAIN=~/.config/yazi/plugins/relative-motions.yazi/main.lua
+  [ -f "$RM_MAIN" ] && sed -i 's/ya\.mgr_emit(/ya.emit(/g' "$RM_MAIN"
 fi
