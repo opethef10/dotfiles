@@ -231,6 +231,17 @@ else
   echo "yt-dlp already installed, skipping"
 fi
 
+# localias (pinned to 2.x; 3.0 is a major release)
+if [ ! -x ~/.local/bin/localias ]; then
+  echo "Installing localias..."
+  curl -fLo "$WORKDIR/localias" 'https://github.com/peterldowns/localias/releases/download/v2.2.0%2Bcommit.d73df9b/localias-linux-amd64'
+  install -m 755 "$WORKDIR/localias" ~/.local/bin/localias
+  # lets it listen on 80/443 without root
+  sudo setcap cap_net_bind_service=+eip ~/.local/bin/localias
+else
+  echo "localias already installed, skipping"
+fi
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
