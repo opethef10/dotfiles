@@ -55,7 +55,6 @@ step "uv cache ($(size "$cache/uv"))" uv cache clean
 step "pip cache ($(size "$cache/pip"))" pip cache purge
 step "pkg cache ($(size "$cache/pkg"))" rm -rf -- "$cache/pkg"
 step "pnpm unused packages" pnpm store prune
-step "Go build cache ($(size "$cache/go-build"))" go clean -cache
 step "Python bytecode and mypy caches" rm -rf -- "$cache/pycache" "$cache/mypycache"
 step "Playwright browsers ($(size "$cache/ms-playwright"))" rm -rf -- "$cache/ms-playwright"
 

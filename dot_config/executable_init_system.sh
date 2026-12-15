@@ -209,16 +209,6 @@ else
   echo "uv already installed, skipping"
 fi
 
-# Go
-if [ ! -x /usr/local/go/bin/go ]; then
-  echo "Installing Go..."
-  GO_VERSION=$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n 1)
-  curl -fLo "$WORKDIR/go.tar.gz" "https://go.dev/dl/${GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz"
-  sudo tar -C /usr/local -xzf "$WORKDIR/go.tar.gz"
-else
-  echo "Go already installed, skipping"
-fi
-
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
