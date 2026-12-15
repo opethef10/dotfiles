@@ -222,6 +222,15 @@ else
   echo "Claude Code already installed, skipping"
 fi
 
+# yt-dlp
+if [ ! -x ~/.local/bin/yt-dlp ]; then
+  echo "Installing yt-dlp..."
+  curl -fLo "$WORKDIR/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+  install -m 755 "$WORKDIR/yt-dlp" ~/.local/bin/yt-dlp
+else
+  echo "yt-dlp already installed, skipping"
+fi
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
