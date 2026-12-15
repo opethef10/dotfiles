@@ -93,7 +93,7 @@ sudo apt install fd-find -y
 ln -sf "$(which fdfind)" ~/.local/bin/fd
 
 sudo apt-get install ripgrep -y
-sudo apt install fastfetch -y
+sudo apt install fastfetch -y || echo "fastfetch is not in this Ubuntu release, skipping"
 sudo apt install ncdu -y
 sudo apt install python3-pip -y
 
