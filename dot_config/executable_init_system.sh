@@ -214,6 +214,14 @@ for tool in ruff ty; do
   ~/.local/bin/uv tool install "$tool"
 done
 
+# Claude Code
+if [ ! -x ~/.local/bin/claude ]; then
+  echo "Installing Claude Code..."
+  curl -fsSL https://claude.ai/install.sh | bash
+else
+  echo "Claude Code already installed, skipping"
+fi
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
