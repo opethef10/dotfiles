@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+if [ -z "${WINUSERNAME:-}" ]; then
+  echo "obsidian: WINUSERNAME is not set" >&2
+  exit 1
+fi
+exec "/mnt/c/Users/${WINUSERNAME}/AppData/Local/Programs/Obsidian/Obsidian.com" "$@"
