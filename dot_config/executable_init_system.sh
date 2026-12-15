@@ -252,6 +252,19 @@ else
   echo "lazyssh already installed, skipping"
 fi
 
+# tclip (no prebuilt releases: build it with a temporary Go that is deleted with $WORKDIR)
+if [ ! -x ~/.local/bin/tclip ]; then
+  echo "Building tclip..."
+  GO_VERSION=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n 1p)
+  curl -fLo "$WORKDIR/go.tar.gz" "https://go.dev/dl/${GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz"
+  tar xzf "$WORKDIR/go.tar.gz" -C "$WORKDIR"
+  env -u GOROOT XDG_CONFIG_HOME="$WORKDIR/go-config" GOPATH="$WORKDIR/gopath" GOCACHE="$WORKDIR/go-build" \
+    GOBIN="$HOME/.local/bin" GOFLAGS=-modcacherw CGO_ENABLED=0 \
+    "$WORKDIR/go/bin/go" install github.com/tailscale-dev/tclip/cmd/tclip@latest
+else
+  echo "tclip already installed, skipping"
+fi
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
