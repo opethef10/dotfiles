@@ -242,6 +242,16 @@ else
   echo "localias already installed, skipping"
 fi
 
+# lazyssh
+if [ ! -x ~/.local/bin/lazyssh ]; then
+  echo "Installing lazyssh..."
+  curl -fLo "$WORKDIR/lazyssh.tar.gz" https://github.com/Adembc/lazyssh/releases/latest/download/lazyssh_Linux_x86_64.tar.gz
+  tar xzf "$WORKDIR/lazyssh.tar.gz" -C "$WORKDIR" lazyssh
+  install -m 755 "$WORKDIR/lazyssh" ~/.local/bin/lazyssh
+else
+  echo "lazyssh already installed, skipping"
+fi
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
