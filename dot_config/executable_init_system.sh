@@ -232,7 +232,7 @@ eval "$(fnm env --shell bash)"
 fnm install 22
 fnm default 22
 fnm use 22
-npm install -g @dokploy/cli defuddle knap vercel
+npm install -g @dokploy/cli defuddle knap
 
 # Yazi plugins and flavors listed in ~/.config/yazi/package.toml
 if command -v ya &>/dev/null || [ -x ~/.local/bin/ya ]; then
