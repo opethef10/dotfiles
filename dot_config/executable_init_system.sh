@@ -209,6 +209,11 @@ else
   echo "uv already installed, skipping"
 fi
 
+# uv tools
+for tool in ruff ty; do
+  ~/.local/bin/uv tool install "$tool"
+done
+
 # Tailscale
 if ! command -v tailscale &>/dev/null; then
   echo "Installing Tailscale..."
