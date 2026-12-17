@@ -126,6 +126,15 @@ bind 'set mark-symlinked-directories on'
 
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}"/fzf/fzf.bash ] && source "${XDG_CONFIG_HOME:-$HOME/.config}"/fzf/fzf.bash
 
+shopt -s checkwinsize
+__starship_by_width() {
+  if (( ${COLUMNS:-999} < 90 )); then
+    export STARSHIP_CONFIG="$HOME/.config/starship-narrow.toml"
+  else
+    export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+  fi
+}
+starship_precmd_user_func=__starship_by_width
 eval "$(starship init bash)"
 
 command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
